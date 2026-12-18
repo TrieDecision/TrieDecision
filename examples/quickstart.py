@@ -1,4 +1,3 @@
-"""Minimal Python quickstart for TrieDecision inference."""
 from __future__ import annotations
 
 import argparse
