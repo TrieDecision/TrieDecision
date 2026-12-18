@@ -1,4 +1,3 @@
-"""Standalone unit tests for TrieDecision inference primitives."""
 from __future__ import annotations
 
 import torch
@@ -23,8 +22,8 @@ class _DummyProcessor:
         return {"input_ids": t, "attention_mask": torch.ones_like(t)}
 
 
-def test_branch_local_prompt_excludes_answer_set() -> None:
-    pb = PromptBuilder(_DummyProcessor(), style="branch-local")
+def test_question_prompt_isolation() -> None:
+    pb = PromptBuilder(_DummyProcessor())
     d_choice = Decision(
         id="c1",
         mode="choice",
@@ -33,7 +32,6 @@ def test_branch_local_prompt_excludes_answer_set() -> None:
         candidates=(Candidate("a", "Option Alpha"), Candidate("b", "Option Beta")),
     )
     q_ids = pb.question_ids(d_choice)
-    # Reordering or mutating candidates must produce identical L2 question IDs
     d_mut = Decision(
         id="c1",
         mode="choice",
@@ -43,7 +41,6 @@ def test_branch_local_prompt_excludes_answer_set() -> None:
     )
     assert q_ids == pb.question_ids(d_mut)
 
-    # Score mode embeds only each candidate's own rating in L3
     d_score = Decision(
         id="s1",
         mode="score",
@@ -61,12 +58,10 @@ def test_set_head_permutation_equivariance_and_arbitrary_k() -> None:
     with torch.no_grad():
         head.output.weight.normal_(0, 0.1)
 
-    # Multi-question batch with varying K (K=3 and K=7)
     x_q1 = torch.randn(3, 32)
     x_q2 = torch.randn(7, 32)
     out = head(torch.cat([x_q1, x_q2], dim=0), [3, 7]).flatten()
 
-    # Permute q1 candidates and confirm exact equivariance + zero effect on q2
     perm = [2, 0, 1]
     out_perm = head(torch.cat([x_q1[perm], x_q2], dim=0), [3, 7]).flatten()
     assert torch.allclose(out_perm[:3], out[:3][perm], atol=1e-6)
