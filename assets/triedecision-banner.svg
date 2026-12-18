@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" width="640" height="120" role="img" aria-label="TrieDecision">
+  <defs>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="55%" stop-color="#2B6CB0"/>
+      <stop offset="100%" stop-color="#2F855A"/>
+    </linearGradient>
+  </defs>
+  <!-- Minimalist 3-level Trie mark -->
+  <g transform="translate(26, 20)">
+    <!-- L1 -> L2 edges -->
+    <line x1="22" y1="40" x2="54" y2="20" stroke="#1E3A5F" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="22" y1="40" x2="54" y2="60" stroke="#1E3A5F" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- L2 -> L3 edges -->
+    <line x1="54" y1="20" x2="86" y2="10" stroke="#B7791F" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="54" y1="20" x2="86" y2="30" stroke="#B7791F" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="54" y1="60" x2="86" y2="50" stroke="#B7791F" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="54" y1="60" x2="86" y2="70" stroke="#B7791F" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- L1 Context node -->
+    <circle cx="22" cy="40" r="10" fill="#EBF4FF" stroke="#1E3A5F" stroke-width="2.8"/>
+    <!-- L2 Question nodes -->
+    <circle cx="54" cy="20" r="8" fill="#FEF3C7" stroke="#B7791F" stroke-width="2.5"/>
+    <circle cx="54" cy="60" r="8" fill="#FEF3C7" stroke="#B7791F" stroke-width="2.5"/>
+    <!-- L3 Candidate nodes -->
+    <circle cx="86" cy="10" r="6.5" fill="#DCFCE7" stroke="#2F855A" stroke-width="2.3"/>
+    <circle cx="86" cy="30" r="6.5" fill="#DCFCE7" stroke="#2F855A" stroke-width="2.3"/>
+    <circle cx="86" cy="50" r="6.5" fill="#DCFCE7" stroke="#2F855A" stroke-width="2.3"/>
+    <circle cx="86" cy="70" r="6.5" fill="#DCFCE7" stroke="#2F855A" stroke-width="2.3"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="136" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.2" fill="url(#accent)">TrieDecision</text>
+</svg>
