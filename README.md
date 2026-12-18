@@ -56,11 +56,6 @@ Unlike single-sequence packing (which suffers from cross-question interference a
   <img src="assets/architecture.png" width="100%" alt="TrieDecision overview: L1 Shared Context -> L2 Isolated Questions -> L3 Isolated Candidates -> Symmetric Set Interaction (SetEncoder) -> Shared Scoring Head -> Probabilities." />
 </p>
 
-1. **Level 1 — Shared Context ($C$)**: Multimodal state and images are encoded once per request into a read-only layerwise KV cache and recurrent state.
-2. **Level 2 — Isolated Questions ($Q_1, \dots, Q_M$)**: Each question reads $(C, Q_i)$ in parallel without seeing sibling questions or any candidate text.
-3. **Level 3 — Isolated Candidates ($A_{i,1}, \dots, A_{i,K_i}$)**: Each candidate reads only its own ancestor path $(C, Q_i, A_{i,j})$, producing an isolated terminal hidden representation $\mathbf{u}_{i,j}$.
-4. **Symmetric Set Interaction & Shared Scoring Head**: Within each question, $\{\mathbf{u}_{i,1}, \dots, \mathbf{u}_{i,K_i}\}$ interact exclusively through a 2-layer position-free Pre-LN Transformer (`SetEncoder`), followed by a shared residual linear head yielding open-vocabulary scalar logits $s_{i,j}$ and probabilities $\mathbf{p}_i$ (`Softmax` for `choice`/`score`, `Sigmoid` for `noul`/`multilabel`).
-
 <a id="benchmark-results"></a>
 
 ## 📊 Benchmark Results
