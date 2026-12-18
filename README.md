@@ -67,7 +67,7 @@ Unlike single-sequence packing (which suffers from cross-question interference a
 
 ### Accuracy Across Twelve Public Benchmarks (%)
 
-Evaluation spans twelve publicly available text and multimodal decision benchmarks (see [Evaluation Benchmarks](#evaluation-benchmarks)). `+4D Flip (%)` measures top-1 decision changes when appending four unrelated distractor questions on *Typed Decisions*. `N/S` denotes unsupported suites, `†` hosted closed-weight APIs, and `‡` text-only prefix-sharing evaluation. **Bold** and <u>underline</u> mark the best and second-best results.
+Evaluation spans twelve publicly available text and multimodal decision benchmarks (see [Evaluation Benchmarks](#evaluation-benchmarks)). `+4D Flip (%)` measures top-1 decision changes when appending four unrelated distractor questions on *Typed Decisions*. `N/S` denotes unsupported suites, `†` hosted closed-weight APIs, and `‡` text-only prefix-sharing evaluation. **Bold** and <ins>underline</ins> mark the best and second-best results.
 
 | Model | JevB | Typed | DecB | ProcT | ZhDec | JevAlt | VDB-I | DI-T | DI-V | Tool | AG | WildJB | **Avg. ↑** | **+4D Flip (%) ↓** |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -83,8 +83,8 @@ Evaluation spans twelve publicly available text and multimodal decision benchmar
 | Kev-4B | 74.03 | 66.20 | 74.66 | 63.13 | 87.15 | 86.47 | N/S | 67.25 | N/S | 87.74 | 89.57 | 93.71 | 78.99 | **0.00** |
 | JevK5-4B | 88.74 | 62.85 | 76.06 | 61.51 | 87.37 | 86.97 | N/S | 71.72 | N/S | 79.68 | 89.01 | 92.85 | 79.68 | **0.00** |
 | H2O-Lightning-4B | 87.45 | 71.50 | 77.42 | 84.23 | 90.58 | 88.56 | 82.06 | 81.98 | 76.31 | 95.16 | 89.62 | 94.84 | 84.98 | **0.00** |
-| LightDecision-1-4B | 88.31 | 67.80 | 74.49 | 66.04 | 86.51 | 87.50 | 82.88 | 72.73 | 73.88 | 88.71 | 89.39 | 85.29 | 80.29 | <u>0.40</u> |
-| **TrieDecision (Ours)** | 80.22 | 75.95 | 76.41 | 98.32 | 86.10 | 92.59 | 85.24 | 75.65 | 69.98 | 94.86 | 90.56 | 97.02 | <u>85.24</u> | **0.00** |
+| LightDecision-1-4B | 88.31 | 67.80 | 74.49 | 66.04 | 86.51 | 87.50 | 82.88 | 72.73 | 73.88 | 88.71 | 89.39 | 85.29 | 80.29 | <ins>0.40</ins> |
+| **TrieDecision (Ours)** | 80.22 | 75.95 | 76.41 | 98.32 | 86.10 | 92.59 | 85.24 | 75.65 | 69.98 | 94.86 | 90.56 | 97.02 | <ins>85.24</ins> | **0.00** |
 
 <a id="installation"></a>
 
