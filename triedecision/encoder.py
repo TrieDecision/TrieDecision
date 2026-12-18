@@ -1,10 +1,3 @@
-"""Three-level Trie encoder: L1 Shared Context -> L2 Isolated Questions -> L3 Isolated Candidates.
-
-- Full-attention layers (L_full): inter-level unidirectional progression (C -> Q_i -> A_{i,j})
-  with intra-block bidirectional interaction, strict cross-question and cross-candidate isolation.
-- Linear-attention layers (L_lin): causal Gated DeltaNet with explicit state forking
-  at L1 -> L2 and L2 -> L3 boundaries, preventing any lateral mixing.
-"""
 from __future__ import annotations
 
 from typing import Any
@@ -155,7 +148,6 @@ def _build_tree_metadata(
             )
         )
 
-    # Exact-length SDPA fallback groups (used only when flash-attn varlen is unavailable)
     q_sdpa_spans = [(q_offs[i], q_offs[i + 1]) for i in range(q_cnt)]
     a_sdpa_spans = [(a_offs[j], a_offs[j + 1], owners[j]) for j in range(a_cnt)]
 
@@ -297,7 +289,6 @@ def _trie_layer_forward(
             ya = ya_parts[0] if len(ya_parts) == 1 else torch.cat(ya_parts, dim=0)
             y_all = torch.cat((yc, yq, ya), dim=0).reshape(t_all, -1)
         else:
-            # Portable SDPA fallback (exact same tree visibility, no flash-attn required)
             yc = sdpa_bidirectional(
                 qc.transpose(0, 1).unsqueeze(0),
                 kc.transpose(0, 1).unsqueeze(0),
@@ -339,12 +330,10 @@ def _trie_layer_forward(
         beta_all = fast_linear(m.in_proj_b, xn).sigmoid()
         z_all = fast_linear(m.in_proj_z, xn).reshape(-1, m.head_v_dim)
 
-        # Level 1: Shared context C
         raw_c = raw_all[:t_c].transpose(0, 1).unsqueeze(0)
         yc, state_c = linear_attention_core(m, raw_c, g_all[:t_c].unsqueeze(0), beta_all[:t_c].unsqueeze(0))
         yc_flat = yc[0]
 
-        # Level 2: Forked isolated questions Q_1..Q_M
         q_start, q_end = t_c, t_c + t_q
         if meta["q_single"]:
             raw_q = raw_all[q_start:q_end].transpose(0, 1).unsqueeze(0)
@@ -394,7 +383,6 @@ def _trie_layer_forward(
                 )
                 yq_flat = yq.reshape(q_cnt * w_q, m.num_v_heads, m.head_v_dim).index_select(0, idx)
 
-        # Level 3: Forked isolated candidates A_{i,j}
         a_base = q_end
         ya_parts = []
         for tok_s, tok_e, cnt, max_w, uniform, flat_to_pad, owner_slice in meta["a_lin_chunks"]:
@@ -437,7 +425,6 @@ def _trie_layer_forward(
 
 
 class TrieDecisionEncoder(nn.Module):
-    """Encodes three-level Trie batches and extracts terminal RMSNorm candidate representations."""
 
     def __init__(
         self,
@@ -512,7 +499,6 @@ class TrieDecisionEncoder(nn.Module):
         )
         x = torch.cat((c[0], emb(qa_ids)), dim=0)
 
-        # Depth-aligned 3D M-RoPE coordinates for Q_i and A_{i,j}
         c_max = int(cp.max().item())
         q_pos_1d = [c_max + 1 + t for l in qlens for t in range(l)]
         a_pos_1d = [c_max + 1 + qlens[owners[j]] + t for j, l in enumerate(alens) for t in range(l)]

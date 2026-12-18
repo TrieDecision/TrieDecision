@@ -1,4 +1,3 @@
-"""Permutation-equivariant set-conditioned residual scoring head."""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -8,17 +7,6 @@ from torch import nn
 
 
 class CandidateSetHead(nn.Module):
-    """Symmetric intra-question set interaction + shared open-vocabulary scalar scoring head.
-
-    Maps K terminal candidate representations u_{i,1..K} in R^d to scalar logits:
-        z_i = Linear(LayerNorm(u_i))                         in R^{K x d_s}
-        z_tilde_i = SetEncoder(z_i)                          (position-free Pre-LN Transformer)
-        s_{i,j} = w_0^T u_{i,j} + b_0 + w_1^T z_tilde_{i,j} + b_1
-
-    Because SetEncoder has no positional embeddings and the linear readout shares weights
-    across all candidates, the head supports arbitrary open-vocabulary candidate cardinality K
-    and is strictly permutation-equivariant.
-    """
 
     def __init__(
         self,

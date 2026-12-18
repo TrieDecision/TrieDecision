@@ -1,4 +1,3 @@
-"""High-throughput thread-safe inference engine and JSONL CLI for TrieDecision."""
 from __future__ import annotations
 
 import argparse
@@ -16,12 +15,6 @@ from .schema import Decision, decode
 
 
 class TrieDecisionEngine:
-    """Thread-safe inference engine supporting multi-question shared-context Trie batching.
-
-    Because TrieDecision enforces strict cross-question isolation, large multi-question
-    requests can be safely chunked (``max_questions_per_pass``) or bisected on GPU OOM
-    without changing any predicted probabilities.
-    """
 
     def __init__(
         self,
@@ -77,7 +70,7 @@ class TrieDecisionEngine:
                 threshold=threshold,
             )
             offset += k
-        return out  # type: ignore[return-value]
+        return out
 
     def _decide_safe(
         self,

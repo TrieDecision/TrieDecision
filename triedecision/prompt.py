@@ -1,4 +1,3 @@
-"""Three-level Trie prompt builder with strict branch-local candidate isolation."""
 from __future__ import annotations
 
 import json
@@ -23,40 +22,20 @@ MODE_INSTRUCTIONS = {
     "score": "Select the one rating level that best matches the evidence.",
 }
 
-PROMPT_VERSION = "qwen3.5-branch-local-v1"
+PROMPT_VERSION = "triedecision-v1"
 
 
 def canonical_context(context: Any) -> str:
-    """Serialize structured or string context deterministically."""
     if isinstance(context, str):
         return context
     return json.dumps(context, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
 class PromptBuilder:
-    """Tokenizes shared context (L1), isolated question (L2), and isolated candidates (L3).
-
-    Under the default ``branch-local`` style, neither L1 nor L2 injects any candidate
-    text, ensuring candidate representations interact exclusively inside the explicit
-    SetEncoder scoring head.
-    """
-
-    def __init__(
-        self,
-        processor: Any,
-        *,
-        max_length: int = 49152,
-        style: str = "branch-local",
-    ) -> None:
-        if style != "branch-local":
-            raise ValueError(
-                f"Only 'branch-local' prompt style is supported (got {style!r}); "
-                "candidate interaction occurs exclusively in the Symmetric Set Interaction head."
-            )
+    def __init__(self, processor: Any, *, max_length: int = 49152) -> None:
         self.processor = processor
         self.tokenizer = processor.tokenizer
         self.max_length = max_length
-        self.style = style
         self.version = PROMPT_VERSION
 
     def encode(self, text: str) -> list[int]:
@@ -76,7 +55,6 @@ class PromptBuilder:
 
     def question_ids(self, decision: Decision) -> list[int]:
         instruction = MODE_INSTRUCTIONS[decision.mode]
-        # Strict branch-local L2 question block: zero candidate text or IDs enter L2.
         return self.encode(f"<question>\n{decision.question}\n{instruction}\n</question>\n")
 
     def candidate_text(self, candidate: Candidate, mode: str | None = None) -> str:
@@ -98,7 +76,6 @@ def pack_trees(
     *,
     max_group_tokens: int = 32768,
 ) -> tuple[list[dict[str, Any]], list[int]]:
-    """Group questions sharing identical canonical context and ordered image list into Trie batches."""
     groups: dict[tuple[str, tuple[str, ...]], dict[str, Any]] = {}
     for idx, row in enumerate(decisions):
         key = (canonical_context(row.context), tuple(row.images))

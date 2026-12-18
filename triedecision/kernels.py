@@ -1,4 +1,3 @@
-"""Inference kernels for hybrid Qwen3.5 full-attention and Gated DeltaNet layers."""
 from __future__ import annotations
 
 from contextlib import nullcontext
@@ -16,7 +15,6 @@ def has_flash_varlen() -> bool:
 
 
 def fast_linear(mod: torch.nn.Module, x: torch.Tensor) -> torch.Tensor:
-    """Fast linear projection supporting both plain nn.Linear and PEFT LoRA layers."""
     base = getattr(mod, "base_layer", None)
     if (
         base is not None
@@ -42,7 +40,6 @@ def apply_rope_flat(
     cos: torch.Tensor,
     sin: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Apply Qwen3.5 partial/full RoPE to packed [T, H, D] query/key tensors."""
     rdim = cos.shape[-1]
     cos_u = cos.unsqueeze(1)
     sin_u = sin.unsqueeze(1)
@@ -95,7 +92,6 @@ def sdpa_bidirectional(
     v: torch.Tensor,
     scale: float,
 ) -> torch.Tensor:
-    """Exact-length bidirectional Flash SDPA fallback when flash-attn varlen is unavailable."""
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
     ctx = sdpa_kernel(SDPBackend.FLASH_ATTENTION) if q.is_cuda else nullcontext()
@@ -124,7 +120,6 @@ def linear_attention_core(
     return_state: bool = True,
     positions: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor] | None]:
-    """Causal conv1d + Gated DeltaNet recurrence with explicit ancestor state forking."""
     b, _, t = raw.shape
     hist = None if previous is None else previous[0]
     joined = raw if hist is None else torch.cat([hist, raw], dim=-1)

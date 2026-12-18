@@ -1,4 +1,3 @@
-"""Typed decision schema and probability decoding."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
@@ -10,7 +9,6 @@ import torch
 
 @dataclass(frozen=True)
 class Candidate:
-    """Single candidate answer identified by an opaque routing ID."""
 
     id: str
     description: str
@@ -19,14 +17,6 @@ class Candidate:
 
 @dataclass(frozen=True)
 class Decision:
-    """Typed single-pass decision request over text or multimodal context.
-
-    Modes:
-        - ``choice``: Single-choice selection over arbitrary open-vocabulary candidates (K >= 2).
-        - ``noul``: Binary proposition verification (K == 1 affirmative hypothesis).
-        - ``score``: Ordinal rating over ordered levels with finite numeric values (K >= 2).
-        - ``multilabel``: Independent binary judgments over multiple candidates (K >= 1).
-    """
 
     id: str
     context: Any
@@ -75,7 +65,6 @@ def decode(
     temperature: float = 1.0,
     threshold: float = 0.5,
 ) -> dict[str, Any]:
-    """Decode raw candidate scalar logits into calibrated probabilities and typed outputs."""
     if not math.isfinite(temperature) or temperature <= 0 or not 0.0 <= threshold <= 1.0:
         raise ValueError("Invalid temperature or threshold")
     if (

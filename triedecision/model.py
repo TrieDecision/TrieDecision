@@ -1,4 +1,3 @@
-"""TrieDecision model definition and public checkpoint loader."""
 from __future__ import annotations
 
 import json
@@ -14,8 +13,6 @@ from .prompt import PromptBuilder
 
 
 class TrieDecisionModel(nn.Module):
-    """Complete TrieDecision architecture: TrieDecisionEncoder + FP32 CandidateSetHead."""
-
     def __init__(
         self,
         backbone: nn.Module,
@@ -47,14 +44,6 @@ def load_model(
     device: str = "cuda:0",
     dtype: torch.dtype = torch.bfloat16,
 ) -> tuple[TrieDecisionModel, PromptBuilder, dict[str, Any]]:
-    """Load a published TrieDecision release directory for inference.
-
-    Expected files inside ``model_dir``:
-      - ``config.json``
-      - ``scoring_head.safetensors``
-      - ``lora_adapter.safetensors`` (for lightweight adapter release)
-        OR standalone Hugging Face model weights when ``merged=True`` in ``config.json``.
-    """
     from peft import LoraConfig, get_peft_model
     from safetensors.torch import load_file
     from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
@@ -128,9 +117,5 @@ def load_model(
     model.head.float()
     model.eval()
 
-    prompt = PromptBuilder(
-        processor,
-        max_length=cfg.get("max_length", 49152),
-        style=cfg.get("prompt_style", "branch-local"),
-    )
+    prompt = PromptBuilder(processor, max_length=cfg.get("max_length", 49152))
     return model, prompt, cfg

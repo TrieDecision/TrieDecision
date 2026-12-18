@@ -1,4 +1,3 @@
-"""TrieDecision: Trie-Structured Shared-Context Multimodal Decision Architecture."""
 from __future__ import annotations
 
 from .engine import TrieDecisionEngine
