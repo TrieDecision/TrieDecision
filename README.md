@@ -27,7 +27,7 @@
 
 **TrieDecision** is an open-vocabulary probabilistic multimodal decision model built on **Qwen3.5-4B**. Given a shared multimodal context (text + optional images), one or more typed decision questions (`choice`, `noul`, `score`, `multilabel`), and arbitrary natural-language candidate options, TrieDecision evaluates all questions and candidates in a **single forward pass** and returns calibrated probabilities—without autoregressive text generation or fixed answer symbol codebooks.
 
-This repository provides the official inference engine, Python API, CLI runner, and release utilities for **TrieDecision-4B**.
+This repository provides the official inference engine, Python API, and CLI runner for **TrieDecision-4B**.
 
 <a id="highlights"></a>
 
@@ -35,7 +35,7 @@ This repository provides the official inference engine, Python API, CLI runner, 
 
 - **Three-Level Trie Computation Reuse (`L1 → L2 → L3`)**: Encodes the shared multimodal context once (`L1`), branches into isolated questions (`L2`), and branches into isolated candidate options (`L3`) via layerwise KV cache reuse (full-attention layers) and explicit Gated DeltaNet recurrent state forking (linear-attention layers).
 - **Zero Cross-Question Interference (`0.00%` +4D Flip)**: Strictly blocks lateral attention and recurrent state leakage across sibling questions. Bundling multiple questions or appending unrelated distractors never alters another question's decision.
-- **Single-Point Symmetric Set Interaction & Order Equivariance (`0.00%` Flip)**: Candidates remain strictly isolated throughout the entire 32-layer backbone (`branch-local` prompt, zero cross-candidate attention). All cross-candidate comparison happens exclusively inside a lightweight, position-free **Symmetric Set Interaction** module (`SetEncoder`), achieving `0.00%` permutation flips and `4.35e-6` worst-case probability drift.
+- **Single-Point Symmetric Set Interaction & Order Equivariance (`0.00%` Flip)**: Candidates remain strictly isolated throughout the backbone; all cross-candidate comparison happens exclusively inside a lightweight, position-free **Symmetric Set Interaction** module (`SetEncoder`), achieving `0.00%` permutation flips and `4.35e-6` worst-case probability drift.
 - **Open-Vocabulary Arbitrary-$K$ Scoring**: A shared scalar scoring head scores any number of natural-language candidates across `choice`, `noul` (binary), `score` (rubric/expected value), and `multilabel` modes without fixed `A–Z` LM-head symbol constraints.
 
 <a id="architecture"></a>
@@ -92,8 +92,6 @@ Evaluation spans twelve publicly available text and multimodal decision benchmar
 git clone https://github.com/TrieDecision/TrieDecision.git
 cd TrieDecision
 pip install -e .
-
-# Recommended CUDA kernels for FlashAttention varlen & Gated DeltaNet acceleration:
 pip install -e ".[fast]"
 ```
 
@@ -110,8 +108,6 @@ from triedecision import Candidate, Decision, TrieDecisionEngine
 
 engine = TrieDecisionEngine(
     "TrieDecision/TrieDecision-4B",
-    # Optional: specify a local Qwen3.5-4B directory to avoid downloading the base backbone
-    # base_model="/path/to/Qwen3.5-4B",
     device="cuda:0",
 )
 
@@ -210,46 +206,6 @@ Each line in the JSONL file may be either a single `Decision` JSON object or a g
 - `threshold` (default `0.5`): Decision threshold for `noul` and `multilabel` modes.
 - `token_budget` (`32768`), `candidate_batch` (`256`), `mlp_tile` (`4096`): Configured in `config.json` to bound peak activation VRAM without dropping candidates or truncating inputs.
 
-### Released Checkpoint Layout
-
-The lightweight release (~65 MB) loads cleanly on top of official `Qwen/Qwen3.5-4B`:
-
-```text
-TrieDecision-4B/
-├── config.json                 # Architecture, branch-local prompt spec, LoRA & head config
-├── lora_adapter.safetensors    # BF16 language-layer LoRA weights (62 MB)
-└── scoring_head.safetensors    # FP32 Symmetric Set Interaction + shared scoring head (2.3 MB)
-```
-
-Standalone merged Hugging Face checkpoints (`triedecision_config.json` + safetensors shards + `scoring_head.safetensors`) are also supported seamlessly by `TrieDecisionEngine`.
-
-## 📁 Repository Layout
-
-```text
-triedecision/
-├── schema.py      # Decision / Candidate schemas and typed probability decoding
-├── prompt.py      # Strict branch-local three-level Trie prompt builder & tree packer
-├── kernels.py     # FlashAttention varlen, bidirectional SDPA, Gated DeltaNet & fast linear ops
-├── encoder.py     # Three-level Trie encoder with layerwise KV & recurrent state forking
-├── head.py        # Position-free Symmetric Set Interaction (SetEncoder) + shared scoring head
-├── model.py       # TrieDecisionModel and local / Hugging Face Hub checkpoint loader
-└── engine.py      # Thread-safe TrieDecisionEngine and JSONL CLI
-scripts/
-└── export_weights.py  # Sanitized public safetensors exporter (adapter or merged)
-examples/
-├── quickstart.py      # Minimal multi-question Python demo
-└── sample_input.jsonl # Sample JSONL input for CLI inference
-tests/
-└── test_inference.py  # Standalone CPU unit tests (isolation, equivariance, decoding)
-```
-
-## 🧪 Inference Tests
-
-```bash
-pytest -q tests/test_inference.py
-```
-
-The CPU unit tests verify strict `branch-local` L2 prompt isolation (zero candidate leakage), exact `SetEncoder` permutation equivariance across varying candidate counts $K$, and all four decoding modes without downloading model weights.
 
 <a id="evaluation-benchmarks"></a>
 
