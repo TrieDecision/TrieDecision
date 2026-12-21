@@ -57,9 +57,9 @@ Unlike single-sequence packing (which suffers from cross-question interference a
 </p>
 
 1. **Level 1 — Shared Context ($C$)**: Multimodal state and images are encoded once per request into a read-only layerwise KV cache and recurrent state.
-2. **Level 2 — Isolated Questions ($Q_1, \dots, Q_M$)**: Each question reads $(C, Q_i)$ in parallel without seeing sibling questions or any candidate text.
-3. **Level 3 — Isolated Candidates ($A_{i,1}, \dots, A_{i,K_i}$)**: Each candidate reads only its own ancestor path $(C, Q_i, A_{i,j})$, producing an isolated terminal hidden representation $\mathbf{u}_{i,j}$.
-4. **Symmetric Set Interaction & Shared Scoring Head**: Within each question, $\{\mathbf{u}_{i,1}, \dots, \mathbf{u}_{i,K_i}\}$ interact exclusively through a 2-layer position-free Pre-LN Transformer (`SetEncoder`), followed by a shared residual linear head yielding open-vocabulary scalar logits $s_{i,j}$ and probabilities $\mathbf{p}_i$.
+2. **Level 2 — Isolated Questions ($`Q_1, \dots, Q_M`$)**: Each question reads $(C, Q_i)$ in parallel without seeing sibling questions or any candidate text.
+3. **Level 3 — Isolated Candidates ($`A_{i,1}, \dots, A_{i,K_i}`$)**: Each candidate reads only its own ancestor path $(C, Q_i, A_{i,j})$, producing an isolated terminal hidden representation $\mathbf{u}_{i,j}$.
+4. **Symmetric Set Interaction & Shared Scoring Head**: Within each question, $`\{\mathbf{u}_{i,1}, \dots, \mathbf{u}_{i,K_i}\}`$ interact exclusively through a 2-layer position-free Pre-LN Transformer (`SetEncoder`), followed by a shared residual linear head yielding open-vocabulary scalar logits $s_{i,j}$ and probabilities $\mathbf{p}_i$.
 
 <a id="benchmark-results"></a>
 
@@ -201,7 +201,7 @@ Each line in the JSONL file may be either a single `Decision` JSON object or a g
 | :--- | :--- | :--- | :--- |
 | `choice` | ≥ 2 natural-language options | `Softmax(logits / temperature)` | `answer` (top-1 ID), `probabilities`, `max_probability` |
 | `noul` | 1 affirmative proposition | `Sigmoid(logit / temperature)` | `answer` (`bool`), `probability`, `probabilities` |
-| `score` | ≥ 2 options with finite `value` | `Softmax(logits / temperature)` | `score` ($\sum_j p_j v_j$), `answer`, `probabilities` |
+| `score` | ≥ 2 options with finite `value` | `Softmax(logits / temperature)` | `score` ($`\sum_j p_j v_j`$), `answer`, `probabilities` |
 | `multilabel` | ≥ 1 independent options | Independent `Sigmoid` per option | `answer` (list of IDs ≥ `threshold`), `probabilities` |
 
 ### Runtime Controls
