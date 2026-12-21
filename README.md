@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://huggingface.co/TrieDecision/TrieDecision-4B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-TrieDecision--4B-blue" alt="Hugging Face · TrieDecision-4B" /></a>
-  <a href="https://arxiv.org/abs/XXXX.XXXXX"><img src="https://img.shields.io/badge/arXiv-Paper-b31b1b" alt="Paper" /></a>
+  <a href="https://arxiv.org/abs/2612.30851"><img src="https://img.shields.io/badge/arXiv-2612.30851-b31b1b" alt="arXiv:2612.30851" /></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20Start-Python%20%7C%20CLI-2F855A" alt="Quick Start" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-lightgrey" alt="License: Apache-2.0" /></a>
 </p>
@@ -59,7 +59,7 @@ Unlike single-sequence packing (which suffers from cross-question interference a
 1. **Level 1 — Shared Context ($C$)**: Multimodal state and images are encoded once per request into a read-only layerwise KV cache and recurrent state.
 2. **Level 2 — Isolated Questions ($Q_1, \dots, Q_M$)**: Each question reads $(C, Q_i)$ in parallel without seeing sibling questions or any candidate text.
 3. **Level 3 — Isolated Candidates ($A_{i,1}, \dots, A_{i,K_i}$)**: Each candidate reads only its own ancestor path $(C, Q_i, A_{i,j})$, producing an isolated terminal hidden representation $\mathbf{u}_{i,j}$.
-4. **Symmetric Set Interaction & Shared Scoring Head**: Within each question, $\{\mathbf{u}_{i,1}, \dots, \mathbf{u}_{i,K_i}\}$ interact exclusively through a 2-layer position-free Pre-LN Transformer (`SetEncoder`), followed by a shared residual linear head yielding open-vocabulary scalar logits $s_{i,j}$ and probabilities $\mathbf{p}_i$ (`Softmax` for `choice`/`score`, `Sigmoid` for `noul`/`multilabel`).
+4. **Symmetric Set Interaction & Shared Scoring Head**: Within each question, $\{\mathbf{u}_{i,1}, \dots, \mathbf{u}_{i,K_i}\}$ interact exclusively through a 2-layer position-free Pre-LN Transformer (`SetEncoder`), followed by a shared residual linear head yielding open-vocabulary scalar logits $s_{i,j}$ and probabilities $\mathbf{p}_i$.
 
 <a id="benchmark-results"></a>
 
@@ -237,8 +237,8 @@ If you find TrieDecision useful in your research or applications, please cite:
 ```bibtex
 @article{triedecision2026,
   title   = {TrieDecision: A Hierarchically Decoupled Architecture for Open-Set Multimodal Decisions},
-  author  = {TrieDecision Team},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  author  = {Jiao Li and Xiaoshuang Huang and Wensen Feng and Xiaolong Jiang and Yao Hu and Jiayin Cai},
+  journal = {arXiv preprint arXiv:2612.30851},
   year    = {2026}
 }
 ```
